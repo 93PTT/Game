@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Game">
+<meta name="theme-color" content="#fff8f1">
+<title>Chọn máy chơi game</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { width: 100%; min-height: 100%; margin: 0; }
+  body {
+    height: 100vh;
+    min-height: 100vh;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #fff8f1 url("./Knowledge/nen.png") center center / cover no-repeat;
+    color: #2B2540;
+  }
+  .screen {
+    height: 100vh;
+    min-height: 100vh;
+    padding: max(18px, calc(env(safe-area-inset-top) + 4px)) 18px max(20px, env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .panel {
+    width: min(86vw, 350px);
+    padding: 18px 16px;
+    border-radius: 44px;
+    background: #fff;
+    box-shadow: 0 12px 35px rgba(45, 41, 66, .08);
+  }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile {
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: #2B2540;
+    text-decoration: none;
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tile:active .logo { transform: scale(.96); }
+  .logo { display: block; width: 72px; height: 72px; border-radius: 20px; transition: transform .12s ease; }
+  .label { font-size: 18px; line-height: 1.15; font-weight: 650; }
+  @media (max-height: 700px) {
+    .screen { padding-top: max(14px, calc(env(safe-area-inset-top) + 2px)); }
+    .panel { padding: 14px; border-radius: 38px; }
+    .tile { min-height: 100px; gap: 6px; }
+    .logo { width: 64px; height: 64px; border-radius: 18px; }
+    .label { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <section class="panel" aria-label="Chọn máy chơi game">
+      <nav class="grid" aria-label="Các máy chơi game">
+        <a class="tile" href="./nes.html">
+          <svg class="logo" viewBox="0 0 72 72" role="img" aria-label="Logo NES" xmlns="http://www.w3.org/2000/svg">
+            <rect width="72" height="72" rx="20" fill="#e8f2ff"/>
+            <rect x="11" y="17" width="50" height="38" rx="7" fill="#5268a5"/>
+            <rect x="16" y="22" width="40" height="25" rx="3" fill="#202943"/>
+            <path d="M24 34h11m-5.5-5.5v11" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="45" cy="31" r="3" fill="#ff8194"/><circle cx="50" cy="38" r="3" fill="#ffd06f"/>
+            <rect x="21" y="50" width="8" height="2.5" rx="1.2" fill="#bbc9ef"/><rect x="33" y="50" width="8" height="2.5" rx="1.2" fill="#bbc9ef"/>
+          </svg>
+          <span class="label">NES</span>
+        </a>
+        <a class="tile" href="./arcade.html">
+          <svg class="logo" viewBox="0 0 72 72" role="img" aria-label="Logo Arcade" xmlns="http://www.w3.org/2000/svg">
+            <rect width="72" height="72" rx="20" fill="#fff0e5"/>
+            <path d="M23 11h26l6 11v36H17V22z" fill="#704b87"/>
+            <path d="M23 16h26l3 8H20z" fill="#ff9e70"/>
+            <rect x="22" y="27" width="28" height="17" rx="3" fill="#24233b"/>
+            <path d="M27 36h8m-4-4v8" stroke="#83e3da" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="42" cy="33" r="2.5" fill="#ff7892"/><circle cx="46" cy="39" r="2.5" fill="#ffcf67"/>
+            <path d="M25 51h22" stroke="#baa5cd" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="36" cy="51" r="3.2" fill="#ffcf67"/>
+          </svg>
+          <span class="label">Arcade</span>
+        </a>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>
