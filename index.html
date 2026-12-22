@@ -80,7 +80,7 @@
   <main class="screen">
     <section class="panel" aria-label="Chọn máy chơi game">
       <nav class="grid" aria-label="Các máy chơi game">
-        <a class="tile" href="./nes.html">
+        <a class="tile" href="./nes.html" onclick="this.href='./nes.html?v='+Date.now()">
           <svg class="logo" viewBox="0 0 72 72" role="img" aria-label="Logo NES" xmlns="http://www.w3.org/2000/svg">
             <rect width="72" height="72" rx="20" fill="#e8f2ff"/>
             <rect x="11" y="17" width="50" height="38" rx="7" fill="#5268a5"/>
@@ -91,7 +91,7 @@
           </svg>
           <span class="label">NES</span>
         </a>
-        <a class="tile" href="./arcade.html">
+        <a class="tile" href="./arcade.html" onclick="this.href='./arcade.html?v='+Date.now()">
           <svg class="logo" viewBox="0 0 72 72" role="img" aria-label="Logo Arcade" xmlns="http://www.w3.org/2000/svg">
             <rect width="72" height="72" rx="20" fill="#fff0e5"/>
             <path d="M23 11h26l6 11v36H17V22z" fill="#704b87"/>
@@ -105,7 +105,7 @@
           <span class="label">Arcade</span>
         </a>
       </nav>
-      <button class="reload" type="button" onclick="window.location.reload()" aria-label="Tải lại trang">↻ Tải lại trang</button>
+      <button class="reload" type="button" onclick="window.location.replace('./?reload='+Date.now())" aria-label="Tải lại trang">↻ Tải lại trang</button>
     </section>
   </main>
 </body>
