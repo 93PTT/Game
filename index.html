@@ -50,6 +50,23 @@
   .tile:active .logo { transform: scale(.96); }
   .logo { display: block; width: 72px; height: 72px; border-radius: 20px; transition: transform .12s ease; }
   .label { font-size: 18px; line-height: 1.15; font-weight: 650; }
+  .reload {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 36px;
+    margin-top: 8px;
+    border: 0;
+    border-radius: 12px;
+    background: #f4f0eb;
+    color: #665d70;
+    font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .reload:active { background: #ebe4dd; }
   @media (max-height: 700px) {
     .screen { padding-top: max(14px, calc(env(safe-area-inset-top) + 2px)); }
     .panel { padding: 14px; border-radius: 38px; }
@@ -88,6 +105,7 @@
           <span class="label">Arcade</span>
         </a>
       </nav>
+      <button class="reload" type="button" onclick="window.location.reload()" aria-label="Tải lại trang">↻ Tải lại trang</button>
     </section>
   </main>
 </body>

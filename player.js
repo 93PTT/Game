@@ -57,7 +57,7 @@
     });
   }
 
-  fetch('./games.json').then(response => { if (!response.ok) throw new Error('games.json missing'); return response.json(); })
+  fetch('./games.json', {cache: 'no-store'}).then(response => { if (!response.ok) throw new Error('games.json missing'); return response.json(); })
     .then(data => {
       renderGames(Array.isArray(data) ? data : data.games || []);
       const pending = sessionStorage.getItem('pendingGame');
