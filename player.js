@@ -54,6 +54,7 @@
   let saveBusy = false;
   let restoreCheckpoint = false;
   let lastAutoSave = 0;
+  let pendingGame;
   const autoSaveToggle = document.querySelector('#auto-save');
   try { autoSaveToggle.checked = localStorage.getItem('game-auto-save') === 'true'; } catch {}
   autoSaveToggle.addEventListener('change', () => {
@@ -82,8 +83,10 @@
     if (!cleanPath(path)) return null;
     const core = Object.prototype.hasOwnProperty.call(systems, system) ? system : extensions[extension(path)];
     if (!core) return null;
-    return { file: path, system: core, name: name || titleFromPath(path) };
+    return { file: path, system: core, name: name || titleFromPath(path),
+      lightCore: core === 'arcade' && /(^|\/)dino\.zip$/i.test(path) ? 'fbalpha2012_cps1' : null };
   }
+  const stateKey = game => game?.core ? game.file + '::' + game.core : game?.file;
 
   function fetchTimed(url, options) {
     const controller = new AbortController();
@@ -164,13 +167,20 @@
     await getCatalog();
     renderList();
   }
-  function selectGame(game) {
+  function selectGame(game, choice) {
     closePanels();
-    if (active?.file === game.file) return;
+    if (game.lightCore && !choice) {
+      pendingGame = game;
+      document.querySelector('#core-panel').hidden = false;
+      return;
+    }
+    game = { ...game, core: choice === game.lightCore ? choice : null };
+    if (active && stateKey(active) === stateKey(game)) return;
     const url = new URL(location.href);
     url.search = '';
     url.searchParams.set('game', game.file);
     url.searchParams.set('system', game.system);
+    if (game.core) url.searchParams.set('core', game.core);
     if (loading || active) {
       location.assign(url.href);
       return;
@@ -178,6 +188,12 @@
     history.replaceState(null, '', url);
     startGame(game);
   }
+  document.querySelector('#light-core').addEventListener('click', () => {
+    if (pendingGame) selectGame(pendingGame, pendingGame.lightCore);
+  });
+  document.querySelector('#default-core').addEventListener('click', () => {
+    if (pendingGame) selectGame(pendingGame, 'arcade');
+  });
   function startGame(game) {
     active = game;
     loading = true;
@@ -186,7 +202,7 @@
     document.querySelector('[data-control="select"]').textContent = game.system === 'arcade' ? 'Bỏ xu' : 'Select';
     showMessage('Đang tải ' + game.name + '…');
     window.EJS_player = '#emulator';
-    window.EJS_core = game.system;
+    window.EJS_core = game.core || game.system;
     window.EJS_threads = false;
     window.EJS_gameUrl = gameUrl(game.file);
     window.EJS_gameName = game.name;
@@ -206,7 +222,7 @@
       lastAutoSave = Date.now();
       if (restoreCheckpoint) {
         restoreCheckpoint = false;
-        restoreAutomaticState(game.file);
+        restoreAutomaticState(stateKey(game));
       }
     };
     const script = document.createElement('script');
@@ -331,7 +347,7 @@
     });
     return dbPromise;
   }
-  async function stateStore(mode, value, key = active?.file) {
+  async function stateStore(mode, value, key = stateKey(active)) {
     if (!key) throw new Error('missing game');
     const db = await database();
     return new Promise((resolve, reject) => {
@@ -357,7 +373,7 @@
   async function restoreAutomaticState(file) {
     try {
       const state = await stateStore('readonly', undefined, 'auto:' + file);
-      if (!state || active?.file !== file) throw new Error('missing checkpoint');
+      if (!state || stateKey(active) !== file) throw new Error('missing checkpoint');
       await window.EJS_emulator.gameManager.loadState(state);
     } catch {
       showMessage('Không khôi phục được bản dự phòng.');
@@ -366,14 +382,14 @@
   async function saveAutomaticState() {
     if (!autoSaveToggle.checked || !started || document.hidden || saveBusy || !active ||
         Date.now() - lastAutoSave < 120000) return;
-    const file = active.file;
+    const file = stateKey(active);
     const manager = window.EJS_emulator?.gameManager;
     if (typeof manager?.getState !== 'function') return;
     saveBusy = true;
     lastAutoSave = Date.now();
     try {
       const state = await manager.getState();
-      if (state?.length && active?.file === file) await stateStore('readwrite', state, 'auto:' + file);
+      if (state?.length && stateKey(active) === file) await stateStore('readwrite', state, 'auto:' + file);
     } catch { /* Một số core không hỗ trợ lưu trạng thái. */ }
     finally { saveBusy = false; }
   }
@@ -406,6 +422,7 @@
 
   const params = new URLSearchParams(location.search);
   const restored = makeGame(params.get('game'), params.get('system'));
+  if (restored?.lightCore && params.get('core') === restored.lightCore) restored.core = restored.lightCore;
   const checkpointButton = document.querySelector('#restore-checkpoint');
   async function offerCheckpoint(file) {
     checkpointButton.hidden = true;
@@ -433,7 +450,7 @@
     document.querySelector('#recovery-message').textContent = text;
     document.querySelectorAll('.overlay').forEach(panel => { panel.hidden = true; });
     document.querySelector('#recovery-panel').hidden = false;
-    offerCheckpoint(active.file);
+    offerCheckpoint(stateKey(active));
   }
   document.addEventListener('webglcontextlost', event => {
     if (started && event.target instanceof HTMLCanvasElement && event.target.closest('.game-screen')) {
@@ -456,7 +473,7 @@
   });
   if (restored && readPlaying() === restored.file) {
     document.querySelector('#recovery-panel').hidden = false;
-    offerCheckpoint(restored.file);
+    offerCheckpoint(stateKey(restored));
   } else if (restored) {
     startGame(restored);
   }

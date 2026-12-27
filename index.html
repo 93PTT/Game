@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="128x128" href="./favicon.png?v=2">
   <link rel="apple-touch-icon" href="./logo.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./player.css?v=24">
+  <link rel="stylesheet" href="./player.css?v=25">
 </head>
 <body>
   <main class="viewport">
@@ -46,6 +46,17 @@
             <header><strong>Game</strong><button type="button" data-close="games-panel" aria-label="Đóng">✕</button></header>
             <input id="search" type="search" placeholder="Tìm game" aria-label="Tìm game">
             <div id="game-list" class="game-list" aria-live="polite"></div>
+          </div>
+        </section>
+        <section id="core-panel" class="overlay" role="dialog" aria-modal="true" aria-label="Chọn lõi giả lập" hidden>
+          <div class="dialog">
+            <header><strong>Chọn lõi cho Dino</strong></header>
+            <p>Lõi nhẹ có thể giảm RAM, cần ROM tương thích.</p>
+            <div class="save-actions">
+              <button type="button" id="light-core">Thử lõi nhẹ</button>
+              <button type="button" id="default-core">Lõi mặc định</button>
+              <button type="button" data-close="core-panel">Đóng</button>
+            </div>
           </div>
         </section>
         <section id="recovery-panel" class="overlay" role="dialog" aria-modal="true" aria-label="Mở lại game" hidden>
@@ -83,6 +94,6 @@
       </section>
     </div>
   </main>
-  <script src="./player.js?v=11"></script>
+  <script src="./player.js?v=12"></script>
 </body>
 </html>
