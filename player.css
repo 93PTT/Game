@@ -42,10 +42,13 @@ body {
   height: 100%;
   overflow: hidden;
   background: #000;
+  border: 1px solid #454545;
+  border-radius: 18px;
 }
 
 /* ===== Cầm dọc: xoay thành ngang ===== */
 @media (orientation: portrait) {
+  .stage { border-radius: 13px; }
   .viewport {
     left: 100vw;
     left: 100dvw;
