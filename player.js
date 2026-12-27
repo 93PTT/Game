@@ -61,6 +61,36 @@
     try { localStorage.setItem('game-auto-save', String(autoSaveToggle.checked)); } catch {}
   });
   const sessionKey = 'game-playing';
+  const diagnosticKey = 'game-session-details';
+  function readDiagnostics() {
+    try { return JSON.parse(sessionStorage.getItem(diagnosticKey) || 'null'); } catch { return null; }
+  }
+  function writeDiagnostics(details) {
+    try {
+      if (details) sessionStorage.setItem(diagnosticKey, JSON.stringify(details));
+      else sessionStorage.removeItem(diagnosticKey);
+    } catch {}
+  }
+  function recordDiagnostic(field, value) {
+    const details = readDiagnostics();
+    if (!details) return;
+    details[field] = value;
+    details.updated = Date.now();
+    writeDiagnostics(details);
+  }
+  function showDiagnostics() {
+    const details = readDiagnostics();
+    const note = document.querySelector('#recovery-diagnostic');
+    const navigation = performance.getEntriesByType('navigation')[0]?.type || 'không rõ';
+    const observedAt = details && ['pagehide', 'pagehide (bộ đệm)', 'trang bị ẩn'].includes(details.event)
+      ? details.updated : Date.now();
+    const seconds = details ? Math.max(0, Math.round((observedAt - details.started) / 1000)) : null;
+    note.textContent = 'Chẩn đoán · Điều hướng ' + navigation +
+      (details ? ' · Phiên ~' + seconds + ' giây · Lõi ' + details.core +
+        ' · Sự kiện cuối ' + (details.event || 'khởi động') +
+        (details.error ? ' · Lỗi ' + details.error : '') : ' · Không có dữ liệu phiên');
+    note.hidden = false;
+  }
   function readPlaying() {
     try { return sessionStorage.getItem(sessionKey); } catch { return null; }
   }
@@ -69,6 +99,7 @@
       if (file) sessionStorage.setItem(sessionKey, file);
       else sessionStorage.removeItem(sessionKey);
     } catch {}
+    writeDiagnostics(file ? { started: Date.now(), core: active?.core || active?.system || 'không rõ', event: 'khởi động' } : null);
   }
 
   const showMessage = text => { message.textContent = text; message.hidden = !text; };
@@ -219,6 +250,7 @@
     window.EJS_ready = () => { showMessage('Đang khởi động ' + game.name + '…'); };
     window.EJS_onGameStart = () => {
       started = true; loading = false; showMessage('');
+      recordDiagnostic('event', 'đang chơi');
       lastAutoSave = Date.now();
       if (restoreCheckpoint) {
         restoreCheckpoint = false;
@@ -315,7 +347,13 @@
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type =>
     joystick.addEventListener(type, releaseStick));
   window.addEventListener('blur', releaseAll);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) releaseAll();
+    if (started) recordDiagnostic('event', document.hidden ? 'trang bị ẩn' : 'trang hiện lại');
+  });
+  window.addEventListener('pagehide', event => {
+    if (started) recordDiagnostic('event', event.persisted ? 'pagehide (bộ đệm)' : 'pagehide');
+  });
   document.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
   document.querySelector('#open-games').addEventListener('click', openGames);
   document.querySelector('#reload-page').addEventListener('click', () => {
@@ -450,15 +488,18 @@
     document.querySelector('#recovery-message').textContent = text;
     document.querySelectorAll('.overlay').forEach(panel => { panel.hidden = true; });
     document.querySelector('#recovery-panel').hidden = false;
+    showDiagnostics();
     offerCheckpoint(stateKey(active));
   }
   document.addEventListener('webglcontextlost', event => {
     if (started && event.target instanceof HTMLCanvasElement && event.target.closest('.game-screen')) {
+      recordDiagnostic('error', 'mất WebGL');
       showInterruption('Trình duyệt đã mất kết nối đồ họa. Hãy mở lại game để tiếp tục.');
     }
   }, true);
   window.addEventListener('error', event => {
     if (/out of memory|memory access out of bounds|cannot enlarge memory/i.test(event.message || '')) {
+      recordDiagnostic('error', 'lỗi bộ nhớ WebAssembly');
       showInterruption('Trình giả lập gặp lỗi bộ nhớ. Hãy mở lại game để thử lại.');
     }
   });
@@ -473,6 +514,7 @@
   });
   if (restored && readPlaying() === restored.file) {
     document.querySelector('#recovery-panel').hidden = false;
+    showDiagnostics();
     offerCheckpoint(stateKey(restored));
   } else if (restored) {
     startGame(restored);
