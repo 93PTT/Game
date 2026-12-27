@@ -103,6 +103,25 @@
   }
 
   const showMessage = text => { message.textContent = text; message.hidden = !text; };
+  // Giữ một mục lịch sử trong cùng tài liệu khi đang chơi.
+  function armNavigationGuard() {
+    if ((!started && !loading) || history.state?.gameGuard) return;
+    try {
+      history.replaceState({ gameBase: true }, '', location.href);
+      history.pushState({ gameGuard: true }, '', location.href);
+    } catch {}
+  }
+  let navigationNoticeTimer;
+  window.addEventListener('popstate', event => {
+    if (!active || !event.state?.gameBase) return;
+    releaseAll();
+    recordDiagnostic('event', 'quay lại trong trang');
+    const notice = 'Đã giữ phiên chơi. Quay lại lần nữa để rời trang.';
+    showMessage(notice);
+    clearTimeout(navigationNoticeTimer);
+    navigationNoticeTimer = setTimeout(() => { if (message.textContent === notice) showMessage(''); }, 2500);
+  });
+  document.addEventListener('pointerup', armNavigationGuard, { capture: true, passive: true });
   const filePath = path => path.split('/').map(encodeURIComponent).join('/');
   const cleanPath = path => typeof path === 'string' && !path.startsWith('/') &&
     !path.includes('\\') && !path.split('/').some(part => !part || part === '.' || part === '..') &&
@@ -218,6 +237,7 @@
     }
     history.replaceState(null, '', url);
     startGame(game);
+    armNavigationGuard();
   }
   document.querySelector('#light-core').addEventListener('click', () => {
     if (pendingGame) selectGame(pendingGame, pendingGame.lightCore);
