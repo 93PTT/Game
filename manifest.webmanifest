@@ -1,12 +1,10 @@
 {
   "name": "Game",
   "short_name": "Game",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#181818",
   "theme_color": "#181818",
-  "icons": [
-    { "src": "./logo.png", "sizes": "512x512", "type": "image/png" }
-  ]
+  "icons": [{ "src": "./logo.png", "sizes": "512x512", "type": "image/png" }]
 }
