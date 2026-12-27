@@ -1,4 +1,14 @@
 (() => {
+  function fitViewport() {
+    const viewport = window.visualViewport;
+    if (!viewport || viewport.scale !== 1) return;
+    document.documentElement.style.setProperty('--screen-width', viewport.width + 'px');
+    document.documentElement.style.setProperty('--screen-height', viewport.height + 'px');
+  }
+  fitViewport();
+  window.addEventListener('resize', fitViewport);
+  window.visualViewport?.addEventListener('resize', fitViewport);
+
   const repository = { owner: '93PTT', name: 'Game', branch: 'main' };
   const root = new URL('./', location.href);
   const stage = document.querySelector('.stage');
