@@ -30,6 +30,16 @@
   let loading = false;
   let started = false;
   let dbPromise;
+  const sessionKey = 'game-playing';
+  function readPlaying() {
+    try { return sessionStorage.getItem(sessionKey); } catch { return null; }
+  }
+  function markPlaying(file) {
+    try {
+      if (file) sessionStorage.setItem(sessionKey, file);
+      else sessionStorage.removeItem(sessionKey);
+    } catch {}
+  }
 
   const showMessage = text => { message.textContent = text; message.hidden = !text; };
   const filePath = path => path.split('/').map(encodeURIComponent).join('/');
@@ -142,11 +152,13 @@
   function startGame(game) {
     active = game;
     loading = true;
+    markPlaying(game.file);
     stage.dataset.system = game.system;
     document.querySelector('[data-control="select"]').textContent = game.system === 'arcade' ? 'Bỏ xu' : 'Select';
     showMessage('Đang tải ' + game.name + '…');
     window.EJS_player = '#emulator';
     window.EJS_core = game.system;
+    window.EJS_threads = false;
     window.EJS_gameUrl = gameUrl(game.file);
     window.EJS_gameName = game.name;
     window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
@@ -163,7 +175,7 @@
     window.EJS_onGameStart = () => { started = true; loading = false; showMessage(''); };
     const script = document.createElement('script');
     script.src = window.EJS_pathtodata + 'loader.js';
-    script.onerror = () => { loading = false; showMessage('Không tải được EmulatorJS. Kiểm tra kết nối mạng.'); };
+    script.onerror = () => { loading = false; markPlaying(null); showMessage('Không tải được EmulatorJS. Kiểm tra kết nối mạng.'); };
     document.body.append(script);
   }
 
@@ -254,7 +266,10 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
   document.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
   document.querySelector('#open-games').addEventListener('click', openGames);
-  document.querySelector('#reload-page').addEventListener('click', () => location.reload());
+  document.querySelector('#reload-page').addEventListener('click', () => {
+    markPlaying(null);
+    location.reload();
+  });
   document.querySelector('#open-save').addEventListener('click', () => {
     closePanels();
     document.querySelector('#save-message').textContent = started ? '' : 'Hãy chọn game trước.';
@@ -309,5 +324,13 @@
 
   const params = new URLSearchParams(location.search);
   const restored = makeGame(params.get('game'), params.get('system'));
-  if (restored) startGame(restored);
+  if (restored && readPlaying() === restored.file) {
+    document.querySelector('#recovery-panel').hidden = false;
+    document.querySelector('#retry-game').addEventListener('click', () => {
+      closePanels();
+      startGame(restored);
+    });
+  } else if (restored) {
+    startGame(restored);
+  }
 })();
