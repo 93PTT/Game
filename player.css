@@ -24,7 +24,7 @@ body {
 .viewport {
   position: fixed;
   top: 0;
-  left: 0;
+  left: 50px;
   width: 100vw;
   width: 100dvw;
   height: 100vh;
@@ -56,7 +56,7 @@ body {
     height: 100vw;
     height: 100dvw;
     transform-origin: 0 0;
-    transform: rotate(90deg);
+    transform: rotate(90deg) translateX(50px);
     padding:
       max(6px, env(safe-area-inset-right))
       max(6px, env(safe-area-inset-bottom))
