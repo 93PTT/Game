@@ -10,7 +10,8 @@
   <title>Game</title>
   <link rel="icon" type="image/png" sizes="128x128" href="./favicon.png?v=2">
   <link rel="apple-touch-icon" href="./logo.png">
-  <link rel="stylesheet" href="./player.css?v=10">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./player.css?v=11">
 </head>
 <body>
   <main class="viewport">
@@ -49,8 +50,8 @@
         </section>
         <section id="recovery-panel" class="overlay" role="dialog" aria-modal="true" aria-label="Mở lại game" hidden>
           <div class="dialog">
-            <header><strong>Phiên chơi trước đã kết thúc</strong></header>
-            <p>Trang có thể đã tải lại khi đang chơi. Mở lại game để tiếp tục từ đầu.</p>
+            <header><strong>Phiên chơi bị gián đoạn</strong></header>
+            <p id="recovery-message">Trang có thể đã tải lại khi đang chơi. Mở lại game để tiếp tục từ đầu.</p>
             <div class="save-actions">
               <button type="button" id="retry-game">Mở lại game</button>
               <button type="button" data-close="recovery-panel">Đóng</button>
@@ -70,6 +71,6 @@
       </section>
     </div>
   </main>
-  <script src="./player.js?v=7"></script>
+  <script src="./player.js?v=8"></script>
 </body>
 </html>

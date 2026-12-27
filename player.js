@@ -324,12 +324,34 @@
 
   const params = new URLSearchParams(location.search);
   const restored = makeGame(params.get('game'), params.get('system'));
-  if (restored && readPlaying() === restored.file) {
+  function showInterruption(text) {
+    if (!active) return;
+    releaseAll();
+    document.querySelector('#recovery-message').textContent = text;
+    document.querySelectorAll('.overlay').forEach(panel => { panel.hidden = true; });
     document.querySelector('#recovery-panel').hidden = false;
-    document.querySelector('#retry-game').addEventListener('click', () => {
+  }
+  document.addEventListener('webglcontextlost', event => {
+    if (started && event.target instanceof HTMLCanvasElement && event.target.closest('.game-screen')) {
+      showInterruption('Trình duyệt đã mất kết nối đồ họa. Hãy mở lại game để tiếp tục.');
+    }
+  }, true);
+  window.addEventListener('error', event => {
+    if (/out of memory|memory access out of bounds|cannot enlarge memory/i.test(event.message || '')) {
+      showInterruption('Trình giả lập gặp lỗi bộ nhớ. Hãy mở lại game để thử lại.');
+    }
+  });
+  document.querySelector('#retry-game').addEventListener('click', () => {
+    if (active) {
+      markPlaying(null);
+      location.reload();
+    } else if (restored) {
       closePanels();
       startGame(restored);
-    });
+    }
+  });
+  if (restored && readPlaying() === restored.file) {
+    document.querySelector('#recovery-panel').hidden = false;
   } else if (restored) {
     startGame(restored);
   }
