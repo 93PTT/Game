@@ -73,6 +73,16 @@ body {
   width: 100%;
   height: 100%;
 }
+.game-screen { z-index: 0; isolation: isolate; overflow: hidden; }
+/* Tắt phím cảm ứng và menu mặc định của EmulatorJS. */
+.game-screen .ejs_virtualGamepad_parent,
+.game-screen .ejs_virtualGamepad_open,
+.game-screen .ejs_menu_bar,
+.game-screen .ejs_menu_button {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
 #emulator canvas { object-fit: contain; }
 
 /* ===== Nút chung: nền trong suốt 90% ===== */

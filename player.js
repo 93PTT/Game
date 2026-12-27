@@ -12,6 +12,17 @@
   const repository = { owner: '93PTT', name: 'Game', branch: 'main' };
   const root = new URL('./', location.href);
   const stage = document.querySelector('.stage');
+  const gameScreen = document.querySelector('.game-screen');
+  const defaultControls = '.ejs_virtualGamepad_parent, .ejs_virtualGamepad_open, .ejs_menu_bar, .ejs_menu_button';
+  function disableDefaultControls(root) {
+    if (!(root instanceof Element)) return;
+    if (root.matches(defaultControls)) root.inert = true;
+    root.querySelectorAll(defaultControls).forEach(control => { control.inert = true; });
+  }
+  disableDefaultControls(gameScreen);
+  new MutationObserver(records => {
+    for (const record of records) record.addedNodes.forEach(disableDefaultControls);
+  }).observe(gameScreen, { childList: true, subtree: true });
   const message = document.querySelector('#message');
   const list = document.querySelector('#game-list');
   const search = document.querySelector('#search');
