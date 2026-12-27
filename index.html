@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Game">
+  <meta name="theme-color" content="#181818">
+  <title>Game</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="./favicon.png?v=2">
+  <link rel="apple-touch-icon" href="./logo.png">
+  <link rel="stylesheet" href="./player.css?v=9">
+</head>
+<body>
+  <main class="viewport">
+    <div class="cabinet">
+      <section class="stage" aria-label="Màn hình chơi game">
+        <div class="game-screen"><div id="emulator"></div></div>
+        <button type="button" class="brand" id="reload-page" aria-label="Tải lại trang" title="Tải lại trang">
+          <span class="brand-icon"><img src="./logo.png" alt=""></span>
+        </button>
+        <div id="message" class="message" role="status" hidden></div>
+        <div class="toolbar">
+          <button type="button" id="open-games">Game</button>
+          <button type="button" id="open-save">Lưu</button>
+        </div>
+        <div class="joystick" id="joystick" aria-label="Cần điều khiển">
+          <span class="stick-knob"></span>
+        </div>
+        <div class="center-keys">
+          <button type="button" data-control="select">Select</button>
+          <button type="button" data-control="start">Start</button>
+        </div>
+        <div class="face-keys">
+          <button type="button" class="warm" data-control="x">X</button>
+          <button type="button" class="warm" data-control="y">Y</button>
+          <button type="button" class="warm" data-control="z">Z</button>
+          <button type="button" class="cool" data-control="a">A</button>
+          <button type="button" class="cool" data-control="b">B</button>
+          <button type="button" class="cool" data-control="c">C</button>
+        </div>
+        <section id="games-panel" class="overlay" role="dialog" aria-modal="true" aria-label="Danh sách game" hidden>
+          <div class="dialog">
+            <header><strong>Game</strong><button type="button" data-close="games-panel" aria-label="Đóng">✕</button></header>
+            <input id="search" type="search" placeholder="Tìm game" aria-label="Tìm game">
+            <div id="game-list" class="game-list" aria-live="polite"></div>
+          </div>
+        </section>
+        <section id="save-panel" class="overlay" role="dialog" aria-modal="true" aria-label="Lưu và tải game" hidden>
+          <div class="dialog">
+            <header><strong>Lưu game</strong><button type="button" data-close="save-panel" aria-label="Đóng">✕</button></header>
+            <div class="save-actions">
+              <button type="button" id="save-state">Lưu trạng thái</button>
+              <button type="button" id="load-state">Tải trạng thái</button>
+            </div>
+            <p id="save-message" role="status"></p>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+  <script src="./player.js?v=6"></script>
+</body>
+</html>
