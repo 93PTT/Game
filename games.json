@@ -3,5 +3,10 @@
     "name": "Dino",
     "system": "arcade",
     "file": "dino.zip"
+  },
+  {
+    "name": "Tiny Toon Adventures",
+    "system": "nes",
+    "file": "Tiny Toon Adventures.zip"
   }
 ]
