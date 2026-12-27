@@ -74,6 +74,9 @@ body {
   height: 100%;
 }
 .game-screen { z-index: 0; isolation: isolate; overflow: hidden; }
+.game-screen, .joystick, .brand, .toolbar, .center-keys, .face-keys {
+  touch-action: none;
+}
 /* Tắt phím cảm ứng và menu mặc định của EmulatorJS. */
 .game-screen .ejs_virtualGamepad_parent,
 .game-screen .ejs_virtualGamepad_open,

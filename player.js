@@ -213,7 +213,7 @@
     url.searchParams.set('system', game.system);
     if (game.core) url.searchParams.set('core', game.core);
     if (loading || active) {
-      location.assign(url.href);
+      location.replace(url.href);
       return;
     }
     history.replaceState(null, '', url);
@@ -514,6 +514,10 @@
   });
   if (restored && readPlaying() === restored.file) {
     document.querySelector('#recovery-panel').hidden = false;
+    const navigation = performance.getEntriesByType('navigation')[0]?.type;
+    if (navigation === 'back_forward') {
+      document.querySelector('#recovery-message').textContent = 'Trang đã được mở lại qua lịch sử Trở về/Tiến tới. Anh có thể mở lại game.';
+    }
     showDiagnostics();
     offerCheckpoint(stateKey(restored));
   } else if (restored) {
