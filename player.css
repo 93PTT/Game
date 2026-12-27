@@ -35,7 +35,7 @@ body {
     env(safe-area-inset-bottom)
     env(safe-area-inset-left);
 }
-.cabinet { width: 100%; height: 100%; }
+.cabinet { width: 100%; height: 100%; padding: 10px; }
 .stage {
   position: relative;
   width: 100%;
