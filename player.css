@@ -241,3 +241,20 @@ button:focus-visible { outline: 2px solid #4aa3ee; outline-offset: 2px; }
 }
 .save-actions { display: flex; gap: 8px; }
 .save-actions button { flex: 1; min-height: 44px; }
+
+/* ===== Mở từ icon ngoài màn hình chính: dùng trọn chiều cao máy ===== */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html, body { height: 100vh; }
+  .viewport { height: 100vh; }
+}
+@media (display-mode: standalone) and (orientation: portrait),
+       (display-mode: fullscreen) and (orientation: portrait) {
+  .viewport { width: 100vh; height: 100vw; }
+}
+
+/* Cầm dọc: màn game tràn tới đáy máy (mép phải), chỉ các nút lùi vào */
+@media (orientation: portrait) {
+  .viewport { padding-right: 0; }
+  .toolbar { right: calc(env(safe-area-inset-bottom) + 8px); }
+  .face-keys { right: calc(env(safe-area-inset-bottom) + 8px); }
+}
