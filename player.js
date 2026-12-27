@@ -51,6 +51,14 @@
   let loading = false;
   let started = false;
   let dbPromise;
+  let saveBusy = false;
+  let restoreCheckpoint = false;
+  let lastAutoSave = 0;
+  const autoSaveToggle = document.querySelector('#auto-save');
+  try { autoSaveToggle.checked = localStorage.getItem('game-auto-save') === 'true'; } catch {}
+  autoSaveToggle.addEventListener('change', () => {
+    try { localStorage.setItem('game-auto-save', String(autoSaveToggle.checked)); } catch {}
+  });
   const sessionKey = 'game-playing';
   function readPlaying() {
     try { return sessionStorage.getItem(sessionKey); } catch { return null; }
@@ -193,7 +201,14 @@
       quickLoad: false, screenshot: false, cacheManager: false, exitEmulation: false
     };
     window.EJS_ready = () => { showMessage('Đang khởi động ' + game.name + '…'); };
-    window.EJS_onGameStart = () => { started = true; loading = false; showMessage(''); };
+    window.EJS_onGameStart = () => {
+      started = true; loading = false; showMessage('');
+      lastAutoSave = Date.now();
+      if (restoreCheckpoint) {
+        restoreCheckpoint = false;
+        restoreAutomaticState(game.file);
+      }
+    };
     const script = document.createElement('script');
     script.src = window.EJS_pathtodata + 'loader.js';
     script.onerror = () => { loading = false; markPlaying(null); showMessage('Không tải được EmulatorJS. Kiểm tra kết nối mạng.'); };
@@ -288,9 +303,16 @@
   document.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
   document.querySelector('#open-games').addEventListener('click', openGames);
   document.querySelector('#reload-page').addEventListener('click', () => {
+    if (started || loading) {
+      closePanels();
+      document.querySelector('#reload-panel').hidden = false;
+    } else reloadPage();
+  });
+  function reloadPage() {
     markPlaying(null);
     location.reload();
-  });
+  }
+  document.querySelector('#confirm-reload').addEventListener('click', reloadPage);
   document.querySelector('#open-save').addEventListener('click', () => {
     closePanels();
     document.querySelector('#save-message').textContent = started ? '' : 'Hãy chọn game trước.';
@@ -309,27 +331,66 @@
     });
     return dbPromise;
   }
-  async function stateStore(mode, value) {
+  async function stateStore(mode, value, key = active?.file) {
+    if (!key) throw new Error('missing game');
     const db = await database();
     return new Promise((resolve, reject) => {
       const tx = db.transaction('states', mode);
       const store = tx.objectStore('states');
-      const request = mode === 'readwrite' ? store.put(value, active.file) : store.get(active.file);
+      const request = mode === 'readwrite' ? store.put(value, key) : store.get(key);
       tx.oncomplete = () => resolve(request.result);
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
     });
   }
+  async function hasCheckpoint(file) {
+    if (!file) return false;
+    try {
+      const db = await database();
+      return await new Promise((resolve, reject) => {
+        const request = db.transaction('states', 'readonly').objectStore('states').count('auto:' + file);
+        request.onsuccess = () => resolve(request.result > 0);
+        request.onerror = () => reject(request.error);
+      });
+    } catch { return false; }
+  }
+  async function restoreAutomaticState(file) {
+    try {
+      const state = await stateStore('readonly', undefined, 'auto:' + file);
+      if (!state || active?.file !== file) throw new Error('missing checkpoint');
+      await window.EJS_emulator.gameManager.loadState(state);
+    } catch {
+      showMessage('Không khôi phục được bản dự phòng.');
+    }
+  }
+  async function saveAutomaticState() {
+    if (!autoSaveToggle.checked || !started || document.hidden || saveBusy || !active ||
+        Date.now() - lastAutoSave < 120000) return;
+    const file = active.file;
+    const manager = window.EJS_emulator?.gameManager;
+    if (typeof manager?.getState !== 'function') return;
+    saveBusy = true;
+    lastAutoSave = Date.now();
+    try {
+      const state = await manager.getState();
+      if (state?.length && active?.file === file) await stateStore('readwrite', state, 'auto:' + file);
+    } catch { /* Một số core không hỗ trợ lưu trạng thái. */ }
+    finally { saveBusy = false; }
+  }
+  setInterval(saveAutomaticState, 15000);
   document.querySelector('#save-state').addEventListener('click', async () => {
     const note = document.querySelector('#save-message');
     const manager = window.EJS_emulator?.gameManager;
     if (!started || !manager) { note.textContent = 'Hãy chọn game trước.'; return; }
+    if (saveBusy) { note.textContent = 'Đang lưu trạng thái.'; return; }
+    saveBusy = true;
     try {
       const state = await manager.getState();
       if (!state?.length) throw new Error('empty');
       await stateStore('readwrite', state);
       note.textContent = 'Đã lưu trên thiết bị này.';
     } catch { note.textContent = 'Không lưu được trạng thái cho game này.'; }
+    finally { saveBusy = false; }
   });
   document.querySelector('#load-state').addEventListener('click', async () => {
     const note = document.querySelector('#save-message');
@@ -345,12 +406,34 @@
 
   const params = new URLSearchParams(location.search);
   const restored = makeGame(params.get('game'), params.get('system'));
+  const checkpointButton = document.querySelector('#restore-checkpoint');
+  async function offerCheckpoint(file) {
+    checkpointButton.hidden = true;
+    if (await hasCheckpoint(file)) checkpointButton.hidden = false;
+  }
+  if (restored) {
+    try {
+      restoreCheckpoint = sessionStorage.getItem('restore-checkpoint') === restored.file;
+      sessionStorage.removeItem('restore-checkpoint');
+    } catch {}
+  }
+  checkpointButton.addEventListener('click', () => {
+    if (active) {
+      try { sessionStorage.setItem('restore-checkpoint', active.file); } catch { return; }
+      reloadPage();
+    } else if (restored) {
+      restoreCheckpoint = true;
+      closePanels();
+      startGame(restored);
+    }
+  });
   function showInterruption(text) {
     if (!active) return;
     releaseAll();
     document.querySelector('#recovery-message').textContent = text;
     document.querySelectorAll('.overlay').forEach(panel => { panel.hidden = true; });
     document.querySelector('#recovery-panel').hidden = false;
+    offerCheckpoint(active.file);
   }
   document.addEventListener('webglcontextlost', event => {
     if (started && event.target instanceof HTMLCanvasElement && event.target.closest('.game-screen')) {
@@ -373,6 +456,7 @@
   });
   if (restored && readPlaying() === restored.file) {
     document.querySelector('#recovery-panel').hidden = false;
+    offerCheckpoint(restored.file);
   } else if (restored) {
     startGame(restored);
   }
