@@ -1,123 +1,245 @@
-* { box-sizing: border-box; }
-html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; background: #181818; }
-body { color: #d6d6d6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-user-select: none; user-select: none; }
-button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: none; }
-button:focus-visible { outline: 2px solid #a5cde4; outline-offset: 2px; }
+/* player.css: màn game full khung, phím trong suốt, không bị thanh trình duyệt che */
+
+*, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #181818;
+  color: #eee;
+  font: 14px system-ui, -apple-system, sans-serif;
+}
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ===== Khung ngoài: dvh = phần thật sự nhìn thấy ===== */
 .viewport {
-  position: fixed; top: 0; left: 0;
-  width: var(--screen-width, 100vw); height: var(--screen-height, 100vh);
-  height: var(--screen-height, 100dvh);
-  padding: 10px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  width: 100dvw;
+  height: 100vh;
+  height: 100dvh;
+  padding:
+    max(6px, env(safe-area-inset-top))
+    max(6px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom))
+    max(6px, env(safe-area-inset-left));
 }
 .cabinet { width: 100%; height: 100%; }
-.stage { position: relative; width: 100%; height: 100%; overflow: hidden; border: 1px solid #353535; border-radius: 18px; background: #050505; container-type: size; isolation: isolate; }
-.game-screen {
-  position: absolute; inset: 0; z-index: 0; overflow: hidden;
-  background: #050505; border-radius: inherit;
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid #454545;
+  border-radius: 18px;
 }
-#emulator, .game-screen .ejs_parent { width: 100%; height: 100%; }
-.game-screen canvas {
-  width: 100% !important; height: 100% !important;
-  max-width: 100%; max-height: 100%; object-fit: contain;
-  border-radius: 14px;
-}
-.brand {
-  position: absolute; z-index: 2; top: 3.5%; left: 2.7%;
-  display: grid; place-items: center; padding: 0; border: 0; background: transparent;
-  width: clamp(44px, 15cqh, 48px); height: clamp(44px, 15cqh, 48px);
-}
-.brand-icon {
-  position: relative; display: block; overflow: hidden;
-  width: 100%; aspect-ratio: 1; border-radius: 25%;
-}
-.brand-icon img {
-  position: absolute; width: 128%; height: 128%; max-width: none;
-  left: -14%; top: -14%; pointer-events: none;
-}
-.game-screen .ejs_virtualGamepad_parent,
-.game-screen .ejs_virtualGamepad_left,
-.game-screen .ejs_virtualGamepad_right,
-.game-screen .ejs_virtualGamepad_bottom,
-.game-screen .ejs_virtualGamepad_top,
-.game-screen .ejs_menu_bar,
-.game-screen .ejs_menu_bar_toggle { display: none !important; }
-.toolbar, .center-keys, .face-keys, .joystick { position: absolute; z-index: 2; }
-.toolbar { top: max(3.5%, env(safe-area-inset-top)); right: max(2%, env(safe-area-inset-right)); display: flex; gap: 8px; }
-.toolbar button, .center-keys button {
-  height: clamp(32px, 13cqh, 44px);
-  width: clamp(65px, 28cqh, 94px);
-  border: 1px solid #626262;
-  border-radius: 11px;
-  background: #1c1d1d;
-  color: #c7c7c7;
-  font-size: clamp(11px, 4cqh, 14px);
-  font-weight: 650;
-}
-.center-keys { bottom: max(3.5%, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); display: flex; gap: 11px; }
-.center-keys button { width: clamp(60px, 26cqh, 88px); height: clamp(30px, 12cqh, 40px); border-radius: 30px; }
-.joystick {
-  left: max(2.7%, env(safe-area-inset-left)); bottom: max(4%, env(safe-area-inset-bottom));
-  width: clamp(78px, 38cqh, 130px); aspect-ratio: 1;
-  border-radius: 50%; border: 1px solid #626262; background: #1d1e1e;
-  display: grid; place-items: center; touch-action: none;
-}
-.stick-knob {
-  width: 50%; aspect-ratio: 1; border-radius: 50%;
-  border: 1px solid #9b591f; background: #33271d;
-  pointer-events: none;
-}
-.face-keys {
-  right: max(2%, env(safe-area-inset-right)); bottom: max(4%, env(safe-area-inset-bottom));
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(6px, 2.8cqh, 10px);
-}
-.face-keys button {
-  width: clamp(33px, 15cqh, 52px); aspect-ratio: 1;
-  border-radius: 50%; font-size: clamp(11px, 4cqh, 14px); font-weight: 650;
-}
-.face-keys .warm { background: #20150c; border: 1px solid #75420f; }
-.face-keys .cool { background: #0b171e; border: 1px solid #205477; }
-button.pressed, button:active { filter: brightness(1.5); }
-.stage[data-system="nes"] .face-keys .warm,
-.stage[data-system="nes"] .face-keys [data-control="c"] { visibility: hidden; }
-.message {
-  position: absolute; z-index: 1; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  padding: 8px 12px; border-radius: 8px; background: #151515df; color: #ccc;
-  font-size: 13px; text-align: center; pointer-events: none;
-}
-.overlay {
-  position: absolute; inset: 0; z-index: 5; display: grid; place-items: center;
-  background: #000a; padding: 8px; touch-action: pan-y;
-}
-.dialog {
-  width: min(420px, 90%); max-height: 94%; overflow: auto;
-  background: #1a1b1c; border: 1px solid #515151; border-radius: 15px;
-  padding: 14px; box-shadow: 0 8px 28px #0008;
-}
-.dialog header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-.dialog header button, .save-actions button, .game-list button {
-  border: 1px solid #505050; background: #252626; border-radius: 9px; padding: 8px 12px;
-}
-.dialog input {
-  width: 100%; border: 1px solid #505050; background: #101111; color: #eee;
-  border-radius: 8px; padding: 8px 10px; margin-bottom: 9px; font: inherit;
-  -webkit-user-select: text; user-select: text; touch-action: manipulation;
-}
-.game-list, .save-actions { display: grid; gap: 6px; }
-.game-list button { text-align: left; }
-.game-list small { display: block; margin-top: 3px; color: #999; }
-.dialog p, .list-note { font-size: 12px; color: #aaa; margin: 8px 0 0; }
+
+/* ===== Cầm dọc: xoay thành ngang ===== */
 @media (orientation: portrait) {
   .viewport {
-    inset: auto;
-    top: calc(var(--screen-height, 100dvh) / 2 + 16px); left: calc(var(--screen-width, 100vw) / 2);
-    width: var(--screen-height, 100dvh); height: var(--screen-width, 100vw);
-    transform: translate(-50%, -50%) rotate(90deg);
+    left: 100vw;
+    left: 100dvw;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    height: 100dvw;
+    transform-origin: 0 0;
+    transform: rotate(90deg);
+    padding:
+      max(6px, env(safe-area-inset-right))
+      max(6px, env(safe-area-inset-bottom))
+      max(6px, env(safe-area-inset-left))
+      max(6px, env(safe-area-inset-top));
   }
-  .stage { border-radius: 13px; }
-  .brand { left: max(2.7%, env(safe-area-inset-top)); top: max(3.5%, env(safe-area-inset-right)); }
-  .toolbar { top: max(3.5%, env(safe-area-inset-right)); }
-  .toolbar, .face-keys { right: max(2%, env(safe-area-inset-bottom)); }
-  .joystick { left: max(2.7%, env(safe-area-inset-top)); }
-  .joystick, .face-keys, .center-keys { bottom: max(4%, env(safe-area-inset-left)); }
 }
+
+/* ===== Màn hình game ===== */
+.game-screen, #emulator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#emulator canvas { object-fit: contain; }
+
+/* ===== Nút chung: nền trong suốt 90% ===== */
+button {
+  font: 700 14px system-ui, -apple-system, sans-serif;
+  color: rgba(255, 255, 255, .55);
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 10px;
+  padding: 0 14px;
+  min-height: 40px;
+  cursor: pointer;
+  touch-action: none;
+}
+button:active, button.active, button.pressed {
+  background: rgba(255, 255, 255, .35);
+  color: #fff;
+}
+button:focus-visible { outline: 2px solid #4aa3ee; outline-offset: 2px; }
+
+/* Logo (tải lại trang) */
+.brand {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  left: 12px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  overflow: hidden;
+  opacity: .5;
+}
+.brand-icon, .brand-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Game, Lưu */
+.toolbar {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+}
+.toolbar button { width: 86px; height: 40px; }
+
+/* Cần điều khiển */
+.joystick {
+  position: absolute;
+  z-index: 5;
+  left: 22px;
+  bottom: 14px;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .35);
+  touch-action: none;
+}
+.stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 62px;
+  height: 62px;
+  margin: -31px 0 0 -31px;
+  border-radius: 50%;
+  background: rgba(242, 140, 40, .1);
+  border: 1px solid rgba(242, 140, 40, .6);
+  pointer-events: none;
+}
+
+/* Select, Start ở giữa đáy */
+.center-keys {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+}
+.center-keys button { width: 82px; height: 38px; min-height: 38px; border-radius: 19px; }
+
+/* X Y Z trên, A B C dưới, thẳng hàng */
+.face-keys {
+  position: absolute;
+  z-index: 5;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 52px);
+  grid-template-rows: repeat(2, 52px);
+  gap: 10px;
+}
+.face-keys button { width: 52px; height: 52px; padding: 0; border-radius: 50%; }
+.face-keys .warm { background: rgba(242, 140, 40, .1); border-color: rgba(242, 140, 40, .45); }
+.face-keys .cool { background: rgba(74, 163, 238, .1); border-color: rgba(74, 163, 238, .45); }
+.face-keys .warm:active, .face-keys .warm.active, .face-keys .warm.pressed { background: rgba(242, 140, 40, .5); }
+.face-keys .cool:active, .face-keys .cool.active, .face-keys .cool.pressed { background: rgba(74, 163, 238, .5); }
+
+/* Thông báo */
+.message {
+  position: absolute;
+  z-index: 8;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 45%;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: rgba(35, 35, 35, .9);
+  text-align: center;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+/* ===== Bảng Game / Lưu / Mở lại ===== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(0, 0, 0, .75);
+}
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(440px, 100%);
+  max-height: 100%;
+  padding: 14px;
+  background: #1f1f1f;
+  border: 1px solid #454545;
+  border-radius: 16px;
+}
+.dialog header { display: flex; align-items: center; justify-content: space-between; font-size: 17px; }
+.dialog button { color: #eee; touch-action: manipulation; }
+.dialog p { margin: 0; color: #bbb; }
+.dialog p:empty { display: none; }
+#search {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 16px; /* dưới 16px iPhone sẽ tự phóng to */
+  color: #eee;
+  background: #121212;
+  border: 1px solid #454545;
+  border-radius: 10px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.game-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+.game-list > * { flex-shrink: 0; }
+.game-list button { width: 100%; text-align: left; touch-action: pan-y; }
+@media (orientation: portrait) {
+  /* khung đã xoay 90 độ nên hướng vuốt trên màn hình là ngang */
+  .game-list, .game-list button { touch-action: pan-x; }
+}
+.save-actions { display: flex; gap: 8px; }
+.save-actions button { flex: 1; min-height: 44px; }
